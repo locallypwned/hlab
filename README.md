@@ -41,7 +41,7 @@ make -C cpp
 3. Prove both clients agree against the live bus:
 
 ```sh
-BOX=yourboxname CHLAB="$PWD/cpp/chlab" RHLAB="$PWD/rust/target/release/rhlab" EXPECT=box-a ./tools/parity-bus.sh
+BOX=yourboxname CHLAB="$PWD/cpp/chlab" RHLAB="$PWD/rust/target/release/rhlab" EXPECT=box-a bash ./tools/parity-bus.sh
 ```
 
 Run the check from a host with a reader config. Set `BOX` to the name the
