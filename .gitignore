@@ -1,0 +1,11 @@
+dist/
+*.o
+chlab
+rhlab
+parity
+.parity-runs.log
+rust/target/
+*.pass
+*.passwd
+agent.conf
+agent.env

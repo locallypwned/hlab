@@ -1,0 +1,12 @@
+# Example agent config. Copy to /etc/hlab/agent.conf and edit.
+# `rhlab bus init` generates this file with auto-discovered services.
+broker = broker-box:1883
+box = box-a
+interval_ms = 10000
+services = media-server, file-sync
+allow_writes = false
+# actions = power-cap, fan-mode
+# Required before power-cap can run. Set both bounds for your card.
+# There is no built-in watt range.
+# power_cap_min_w =
+# power_cap_max_w =

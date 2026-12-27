@@ -1,0 +1,7 @@
+# hlab: make exactly two amdgpu hwmon attributes writable by group rhlab.
+# The match uses only the kernel driver name and kernel attribute names. It
+# contains no hostname, PCI address, card number, hwmon index, or card model.
+# A host without an amdgpu hwmon device gets no grant from this rule.
+# Nothing else on the box changes hands. Reload: udevadm control --reload &&
+# udevadm trigger --subsystem-match=hwmon
+ACTION=="add|change", SUBSYSTEM=="hwmon", ATTR{name}=="amdgpu", RUN+="/bin/chgrp rhlab /sys%p/power1_cap", RUN+="/bin/chmod 0664 /sys%p/power1_cap", RUN+="/bin/chgrp rhlab /sys%p/pwm1_enable", RUN+="/bin/chmod 0664 /sys%p/pwm1_enable"

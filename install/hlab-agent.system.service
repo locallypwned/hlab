@@ -1,0 +1,27 @@
+[Unit]
+Description=rhlab bus agent (retained telemetry + bounded command path)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rhlab
+Group=rhlab
+EnvironmentFile=/etc/hlab/agent.env
+ExecStart=/usr/local/bin/rhlab bus agent --config /etc/hlab/agent.conf
+Restart=always
+RestartSec=5
+# Narrow privilege: the process is unprivileged; only two amdgpu sysfs
+# attributes are group-writable (udev rule), never full root.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+StateDirectory=rhlab
+# Ephemeral backstops: a leak hits the ceiling instead of the box.
+MemoryMax=64M
+TasksMax=16
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

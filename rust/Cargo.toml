@@ -1,0 +1,14 @@
+[package]
+name = "rhlab"
+version = "1.5.0"
+edition = "2021"
+
+[[bin]]
+name = "rhlab"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+strip = true
