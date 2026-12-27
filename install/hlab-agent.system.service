@@ -1,5 +1,5 @@
 [Unit]
-Description=rhlab bus agent (retained telemetry + bounded command path)
+Description=rhlab bus agent (read-only retained telemetry)
 After=network-online.target
 Wants=network-online.target
 

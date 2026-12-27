@@ -97,7 +97,11 @@ install_broker() {
     local pw; pw=$(read_pass)
     [ -n "$pw" ] || die "empty password"
     umask 077
-    mosquitto_passwd -b -c /etc/mosquitto/hlab.passwd "$HLA_USER" "$pw"
+    # No -b: batch mode puts the password in argv, where any `ps` reader can
+    # see it. Without -b, mosquitto_passwd prompts on stdin (enter + confirm),
+    # so the password crosses on a pipe instead. Verified on mosquitto 2.0.22:
+    # prompts only on stdout, password in no output stream, hash in the file.
+    printf '%s\n%s\n' "$pw" "$pw" | mosquitto_passwd -c /etc/mosquitto/hlab.passwd "$HLA_USER" >/dev/null
     printf '%s\n' "$pw" > "$PASS_FILE"
     chmod 0600 "$PASS_FILE"
     echo "wrote $PASS_FILE (0600) — copy this password to every agent"

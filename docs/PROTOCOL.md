@@ -20,7 +20,7 @@ Every message, including presence and last-will, is one JSON object on one line:
 | `v` | protocol version. Starts at 1 on the first message ever published. |
 | `ts` | publisher's epoch seconds at publish time. Authoritative for staleness. |
 | `box` | topic box segment, repeated so a payload is self-describing. |
-| `group` | telemetry group (`cpu`/`gpu`/`mem`/`services`); absent on state. |
+| `group` | telemetry group (`cpu`/`gpu`/`mem`/`services`/`storage`); absent on state. |
 | `interval_ms` | publisher cadence, so a consumer can size its staleness window. |
 | `boot` | publisher boot epoch (`/proc/stat btime`), to tell a reboot from a gap. |
 
@@ -72,7 +72,7 @@ A consumer compares `now - ts` against a budget it chooses per group:
 | group | fresh | stale | refuse |
 |---|---|---|---|
 | gpu (2 s interval) | < 6 s | 6–30 s | > 30 s |
-| cpu / mem (2–10 s) | < 3 × interval | < 10 × interval | beyond |
+| cpu / mem / storage (2–10 s) | < 3 × interval | < 10 × interval | beyond |
 | services (slow) | < 60 s | < 300 s | beyond |
 
 Stale data is still useful for "what was it doing", never for "what is it doing
@@ -104,8 +104,9 @@ error     hlab/<box>/reply/<id>   {"v":1,"ts":...,"id":"<id>","ok":false,"error"
   out-of-hardware values are `out-of-range`; unlisted actions are
   `not-allowed`; a write that cannot be read back is `io-error`.
 - The agent publishes telemetry and serves commands from one thread, so a write
-  cannot race a probe read. A command waits at most one telemetry interval
-  (2 s on a GPU box).
+  cannot race a probe read. Commands are drained across the whole tick, not
+  once per interval (see Reply latency, phase 4): a command is handled as it
+  arrives, about 500 ms end to end, never a full telemetry interval.
 - Every request, including malformed and refused ones, appends one line to the
   size-capped audit log.
 

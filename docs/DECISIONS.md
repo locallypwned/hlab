@@ -59,14 +59,20 @@ broker-side change with no wire impact, so they do not block phase 2.
 **Would change it:** any box that is not exclusively the owner's, or a listener
 reachable by more than the tailnet.
 
-## 6. systemd --user agent, `ProtectSystem=strict`
+## 6. systemd system agent, dedicated user, `ProtectSystem=strict`
 
-**Chosen:** user unit, `NoNewPrivileges`, read-only `/usr` and home except
-`~/.local/state`.
-**Why:** phase 1 needs to read sysfs and write one state file. Running as root
-buys nothing yet; the privilege split (specific sysfs writes via group or a
-narrow sudoers entry) belongs with the first write action in phase 2, where it
-can be scoped to exactly the files that action touches.
+**Chosen:** a system unit running as the dedicated `rhlab` system user (the
+privilege split itself is 9), with `NoNewPrivileges`, `ProtectSystem=strict`,
+`ProtectHome=yes`, `PrivateTmp=yes`, `MemoryMax=64M`, `TasksMax=16`. The
+installer generates this unit; `install/hlab-agent.system.service` tracks the
+same shape.
+**Why:** the agent reads sysfs and writes one state directory; a system unit
+under a dedicated account gives it exactly that and nothing else, and it runs
+from boot with no user session to depend on.
+**History:** phase 1 ran a systemd --user unit with read-only home. The first
+write action in phase 2 moved the agent to this system shape, where the grant
+could be scoped to exactly the files that action touches (9). The old user
+template is gone; nothing installs it.
 
 ## 7. Generic discovery instead of per-box code
 
