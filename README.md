@@ -25,25 +25,37 @@ box-a  online age=20s groups=cpu,gpu,mem
 
 ## Quickstart check
 
-After one broker, one agent, and one reader are installed, build both clients
-from source and prove that they agree against the live bus:
+Build first, install second, check last. The installer copies the built Rust
+binary, so this order matters.
+
+1. Build both clients from source:
 
 ```sh
 cargo build --release --manifest-path rust/Cargo.toml
 make -C cpp
-CHLAB="$PWD/cpp/chlab" RHLAB="$PWD/rust/target/release/rhlab" EXPECT=box-a ./tools/parity-bus.sh
 ```
 
-Run the check from a host with a reader config, and replace `box-a` with the
-box names you expect to see.
+2. Install one broker, one agent per box, and one reader, using the three
+   role commands in "Install, per box" below.
+
+3. Prove both clients agree against the live bus:
+
+```sh
+BOX=yourboxname CHLAB="$PWD/cpp/chlab" RHLAB="$PWD/rust/target/release/rhlab" EXPECT=box-a ./tools/parity-bus.sh
+```
+
+Run the check from a host with a reader config. Set `BOX` to the name the
+local box publishes under when that differs from its hostname, and replace
+`box-a` in `EXPECT` with the box names you expect to see.
 
 ## Honest limits, up front
 
 - This is an early public cut. The bus agent and client are the part I trust.
   The local inspector commands ship with empty, generic defaults and need your
   environment config before they say anything useful.
-- Builds are local-only for now: no prebuilt binaries are attached to a
-  release yet, and the tested target is x86_64.
+- Prebuilt x86_64 binaries (`rhlab` and `chlab`) are attached to the
+  v0.1.0 release on GitHub. Building from source works too; the tested
+  target is x86_64.
 - The MQTT hop has no TLS and QoS0 only. I run it over a private transport
   (Tailscale or a trusted LAN) and nowhere else. TLS and QoS1 are future work
   with a written reason, not defaults I forgot.
@@ -112,13 +124,13 @@ I run three roles. Nothing else to remember:
 
 ```sh
 # 1. the always-on box - broker bound to its tailnet (or LAN) address only
-sudo HLA_PASS=- ./install/install.sh broker      # reads the password from stdin
+sudo HLA_PASS=- bash ./install/install.sh broker      # reads the password from stdin
 
 # 2. every telemetry box - binary, system user, hardened unit, reader config
-sudo HLA_BROKER=<broker>:1883 HLA_PASS=- ./install/install.sh agent
+sudo HLA_BROKER=<broker>:1883 HLA_PASS=- bash ./install/install.sh agent
 
 # 3. a box that only reads the bus
-HLA_BROKER=<broker>:1883 HLA_PASS_FILE=~/.config/hlab/broker.pass ./install/install.sh reader
+HLA_BROKER=<broker>:1883 HLA_PASS_FILE=~/.config/hlab/broker.pass bash ./install/install.sh reader
 ```
 
 `install.sh` is idempotent. The broker role refuses `0.0.0.0`, verifies the
@@ -299,8 +311,8 @@ I ship Rust and C++ only.
 Early public cut. I support the bus agent and client as the core. The
 local-state commands use the environment configuration above and ship with
 empty/generic defaults. Power-cap bounds come from agent config; I ship no
-built-in watt range. Builds are local-only for now, with no prebuilt release
-binaries attached, and the tested target is x86_64.
+built-in watt range. Prebuilt x86_64 binaries are attached to the v0.1.0
+release, and the tested target is x86_64.
 
 ## Vibecoded disclosure
 
